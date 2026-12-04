@@ -315,7 +315,7 @@ alias grep='grep --color=auto'
 # -----------------------------------------------------------------------------
 # System
 # -----------------------------------------------------------------------------
-alias cls='clear'
+alias cls='clear && printf "\e[3J"'
 alias reload='source ~/.zshrc 2>/dev/null || source ~/.bashrc'
 alias path='echo $PATH | tr ":" "\n"'
 alias hist='history | grep'                  # usage: hist <keyword>
