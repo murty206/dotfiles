@@ -392,6 +392,32 @@ otherwise silent); install from `install.sh` as an optional section, and
 `WINDOWS.md` excluded. Trust: it runs whatever lands on `main`, with no
 `update` keypress in between — same trust as today, one moment fewer to look.
 
+## 9 — A weekly service that updates the system — **OPEN 2026-12-04**
+
+Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
+servis mi kursak?"* Not item 8: that was pulling this repo; this is the
+packages (`up` = `paru -Syu && paru -c`).
+
+What the record says, checked 2026-12-04:
+
+- **`up` already runs more often than weekly.** `~/.local/state/up/` holds 21
+  logs; the last five are 11-27, 11-30, 12-03 (×2), 12-04. A weekly timer would
+  mostly find nothing to do.
+- **The upgrades that mattered needed a person afterwards**, per the
+  `pending-plasma-upgrade` memory: SDDM `breeze-dual` fell back to the embedded
+  theme after Plasma 6.8 (2026-11-17) and has to be re-checked on every Plasma
+  release; kernel upgrades left a reboot pending twice (11-25, 11-26); a
+  `paru.conf.pacnew` had to be merged (11-11); one run stalled on `.sig`
+  downloads (11-26). Unattended, each of these lands with nobody watching.
+- **An unattended `paru -Syu` needs root without a terminal** — a system unit or
+  a NOPASSWD sudo rule — and AUR builds open a PKGBUILD review pager.
+
+Proposed instead (not built): a **user** timer, no root, weekly, that runs
+`checkupdates` (pacman-contrib 1.13.1 installed) and `paru -Qua`, and
+`notify-send`s the count — calling out `plasma-*`/`sddm`/`linux` by name, since
+those carry the SDDM re-check and the reboot. The upgrade itself stays `up`.
+Installed from `install.sh` as an optional section. Awaiting murty's call.
+
 ## Notes
 
 **These three were found together**, by asking one question on 2026-09-08 —
