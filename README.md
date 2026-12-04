@@ -17,6 +17,7 @@ My portable shell environment. One command sets up everything on any Linux machi
 | Ookla Speedtest CLI | Official client, fetched from the vendor into `~/.local/bin` as `ookla-speedtest`. Run with `speed` |
 | tealdeer | `tldr` client; the offline fallback `cs` switches to when cheat.sh fails |
 | Claude Code | Slash commands and the global `CLAUDE.md`, symlinked from this repo |
+| Weekly update check | systemd user timer, Mondays 10:00: a desktop notification with the number of pending updates. Never upgrades — see below |
 | aliases.sh | Portable aliases and functions, auto-detects distro |
 
 ## Install on a new machine
@@ -77,6 +78,8 @@ Pulls latest from GitHub and reloads aliases instantly. No restart needed.
 | File | Description |
 |------|-------------|
 | `aliases.sh` | All aliases, functions, and shell config |
+| `update-check.sh` | Counts pending updates (paru/apt/dnf) and notifies; `--install` links and enables the timer |
+| `systemd/` | `update-check.service` + `.timer` — user units, symlinked into `~/.config/systemd/user/` |
 | `countdown.sh` | Full-screen countdown clock, backs the `countdown` alias |
 | `claude-statusline.sh` | Claude Code status line — installed by hand, not by `install.sh` |
 | `STATUSLINE.md` | Full status line reference: segments, toggles, fonts, Windows, troubleshooting |
@@ -277,6 +280,7 @@ needs to name a real project belongs in that project, not here.
 | `rm-pkg <pkg>` | Remove package + deps | `apt remove --purge` | `dnf remove` |
 | `search <pkg>` | Search for package | `apt search` | `dnf search` |
 | `pkg-info <pkg>` | Show package info | `apt show` | `dnf info` |
+| `upcheck` | Pending updates now: `checkupdates` + `paru -Qua` | `apt list --upgradable` | `dnf check-update` |
 | `als` | List all active aliases | same | same |
 
 `up` is a function on every distro, and every run is logged to
@@ -298,6 +302,28 @@ removed on that machine; a match turns the prompt into a flat refusal:
 ```bash
 # ~/.dotfiles/local.sh
 UP_KEEP='python3\.11|libav|libvpx'
+```
+
+### Weekly update check
+
+Every Monday at 10:00 a systemd **user** timer counts the pending updates and,
+if there are any, sends a desktop notification: *"N update(s) pending — run:
+up"*. Kernel packages are named with *reboot afterwards*, and `sddm` / `kwin` /
+`plasma-*` with *check the login screen afterwards*. A failed check (no
+network after five tries a minute apart) is notified too; nothing pending is
+silent. A Monday the machine was off is caught up at the next login.
+
+It **never upgrades** — no root, no unattended `paru -Syu`. `up` stays the
+upgrade, run by hand, because the upgrades worth worrying about are the ones
+that need someone there right after. On apt it reads the package lists as they
+are (stock Debian/Ubuntu refresh them daily) and says so when they are old.
+
+`install.sh` and `update` install it once per machine. Turned off, it stays off:
+
+```bash
+systemctl --user disable --now update-check.timer   # off — update leaves it off
+bash ~/.dotfiles/update-check.sh --enable           # back on
+journalctl --user -u update-check                   # what each run said
 ```
 
 ### Power / reboot

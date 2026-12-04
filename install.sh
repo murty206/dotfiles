@@ -27,6 +27,8 @@
 #  12. Symlinks the Claude Code slash commands and the global CLAUDE.md
 #  13. Hooks aliases.sh into ~/.zshrc and ~/.bashrc
 #  14. Installs tealdeer (`tldr`, the offline fallback for `cs`)
+#  15. Installs a weekly systemd user timer that notifies about pending
+#      updates (count only — never upgrades)
 #
 # On Windows (MSYS / Git Bash) it runs a subset, and says so as it goes:
 #   - probes for native symlinks first and REFUSES TO START without them,
@@ -702,6 +704,24 @@ else
     fi
 fi
 
+# -----------------------------------------------------------------------------
+# 15. Weekly pending-updates notification (systemd user timer)
+# -----------------------------------------------------------------------------
+# Counts pending updates every Monday and sends a desktop notification; never
+# installs anything — `up` stays the upgrade. All the logic, including "install
+# once, never re-enable a timer that was turned off", lives in the script, and
+# `update` calls the same entry point, so the two cannot drift apart.
+section "Weekly update check"
+
+if [ -f "$DOTFILES_DIR/update-check.sh" ]; then
+    bash "$DOTFILES_DIR/update-check.sh" --install || warn "update check not installed — see above"
+    if [ -f "${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/update-check-installed" ]; then
+        success "update check installed (or was already)"
+    fi
+else
+    warn "update-check.sh not found in dotfiles — skipping"
+fi
+
 fi  # <-- end of the "sections 3-12 need a package manager" guard
 
 if [ -n "$IS_MSYS" ]; then
@@ -983,6 +1003,15 @@ have    ookla-speedtest                            "Ookla Speedtest CLI (run 'sp
 have    tldr                                       "tealdeer (tldr — fallback for 'cs')"
 present "$HOME/.claude/CLAUDE.md"                  "Claude Code slash commands + global CLAUDE.md"
 present "$DOTFILES_DIR/aliases.sh"                 "Dotfiles aliases"
+# Guarded like the Plasma rows below: with no systemd there was nothing to try.
+# The timer's own state is asked, not the marker — "installed" is not "on".
+if command -v systemctl &>/dev/null; then
+    if systemctl --user is-enabled update-check.timer &>/dev/null; then
+        echo "    ✓ Weekly update check (Mondays 10:00, notify only)"
+    else
+        echo "    · Weekly update check — NOT enabled"
+    fi
+fi
 # Guarded, not listed unconditionally. On a machine with no Plasma these two
 # would print "NOT installed", which is true and misleading in the way the
 # comment above this summary describes: nothing tried to install them.

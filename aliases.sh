@@ -156,6 +156,11 @@ function update() {
     ensure_speedtest
     ensure_tldr
 
+    # Weekly pending-updates notification (a systemd user timer). Installs once
+    # per machine and stays silent after that — including on a machine where it
+    # was turned off, which it leaves off. Mirrors install.sh section 15.
+    [ -f "$DOTFILES_DIR/update-check.sh" ] && bash "$DOTFILES_DIR/update-check.sh" --install
+
     source "$DOTFILES_DIR/aliases.sh"
     echo "✓ Aliases updated and reloaded."
 }
@@ -521,6 +526,10 @@ elif command -v dnf &>/dev/null; then
     alias search='dnf search'
     alias pkg-info='dnf info'
 fi
+
+# What the weekly timer would say, now: pending updates, kernel and desktop
+# packages named. Counts only — `up` still does the upgrade. See update-check.sh.
+alias upcheck='bash "$DOTFILES_DIR/update-check.sh"'
 
 
 # -----------------------------------------------------------------------------

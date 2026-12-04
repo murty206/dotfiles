@@ -1,0 +1,13 @@
+# Counts pending package updates and sends a desktop notification. Never
+# installs anything — the upgrade stays `up`, by hand. See update-check.sh.
+# A user unit: linked into ~/.config/systemd/user/ by `update-check.sh --install`.
+[Unit]
+Description=Check for pending package updates (notify only)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %h/.dotfiles/update-check.sh
+# The script retries for up to ~5 minutes while the network comes up, and dnf
+# refreshes metadata on its own; oneshot units have no start timeout by default.
+TimeoutStartSec=20min
+Nice=10
