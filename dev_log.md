@@ -9,6 +9,45 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-04 — A weekly update check that notifies, never upgrades
+
+murty: *"dotfiles repoma haftalık sistemi güncelleyen bir servis mi kursak?"*
+Recommended against an unattended upgrade, from the record (next_steps #9):
+`up` already runs more than weekly (21 logs; 11-27, 11-30, 12-03 ×2, 12-04), and
+the upgrades that mattered needed a person right after (SDDM theme fallback after
+Plasma 6.8, two pending reboots, a `.pacnew`, a stalled `.sig` download).
+murty: *"evet, bildirim zamanlayıcısını kuralım tüm sistemlerde çalışan"*.
+
+**Built:** `update-check.sh` + `systemd/update-check.{service,timer}` — user
+units, Mondays 10:00, `Persistent=true`. paru: `checkupdates` + `paru -Qua`;
+apt: `apt list --upgradable` (no root, so lists are as fresh as apt-daily left
+them — age shown when ≥2 days); dnf: `dnf -q check-update`. Notification only
+when something is pending or the check failed (5 tries, 60 s apart, for a
+catch-up run at login before the network is up). `install.sh` §15 and `update`
+both call `update-check.sh --install`; `upcheck` runs it by hand.
+
+**Measured on the way:**
+- `checkupdates` exits 2 with nothing pending; `paru -Qua` exits **1 with empty
+  output** when nothing is pending — so the AUR error test is stderr, not exit.
+- **`systemctl --user disable` on a symlinked unit deletes the symlink itself.**
+  The first design treated "links present" as "installed once" so that a
+  disabled timer would stay off; the test showed `update` would have re-linked
+  and re-enabled it. Replaced by a marker,
+  `~/.local/state/dotfiles/update-check-installed`; `--enable` is the way back.
+  Re-tested: install → silent re-run → disable → `--install` leaves it
+  `not-found` → `--enable` → enabled.
+- Stubbed `checkupdates`/`paru` gave the expected text (4 pending, 1 AUR, kernel
+  and desktop lines) and the failure text; the non-tty run sent one real test
+  notification on this desktop. `systemctl --user start update-check.service`:
+  `Result=success`, journal shows "No updates pending."
+
+**Not verified:** the apt and dnf branches (no such machine here — the output
+parsing is from documented formats, untested); the notification actually
+appearing under the timer (sent from a non-tty shell, not from the unit — the
+unit run had nothing to notify); `dnf5` accepting `check-update`.
+
+---
+
 ## 2026-11-26 — Ctrl+End jumps to the bottom in kitty
 
 murty: *"ctrl + end ile terminalin sonuna inmeyi yapabilir miyiz"*. Kitty has

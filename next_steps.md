@@ -392,7 +392,12 @@ otherwise silent); install from `install.sh` as an optional section, and
 `WINDOWS.md` excluded. Trust: it runs whatever lands on `main`, with no
 `update` keypress in between — same trust as today, one moment fewer to look.
 
-## 9 — A weekly service that updates the system — **OPEN 2026-12-04**
+## 9 — A weekly service that updates the system — **DONE 2026-12-04, as a notify-only check**
+
+murty: *"evet, bildirim zamanlayıcısını kuralım tüm sistemlerde çalışan"*. Built
+as proposed below — see dev_log 2026-12-04 and `update-check.sh`. Still open:
+the apt and dnf branches are unrun (no such machine here); the first real
+Monday run on this box is 2026-12-07 10:00.
 
 Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
 servis mi kursak?"* Not item 8: that was pulling this repo; this is the
@@ -416,7 +421,7 @@ Proposed instead (not built): a **user** timer, no root, weekly, that runs
 `checkupdates` (pacman-contrib 1.13.1 installed) and `paru -Qua`, and
 `notify-send`s the count — calling out `plasma-*`/`sddm`/`linux` by name, since
 those carry the SDDM re-check and the reboot. The upgrade itself stays `up`.
-Installed from `install.sh` as an optional section. Awaiting murty's call.
+Installed from `install.sh` as an optional section.
 
 ## Notes
 

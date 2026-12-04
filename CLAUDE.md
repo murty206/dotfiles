@@ -48,7 +48,9 @@ Three moving parts, plus the installer that wires them together:
 
    Note: `install.sh` contains an embedded fallback `kitty.conf` heredoc that only triggers if the repo's `kitty.conf` is missing. Keep it in sync with the real `kitty.conf` (currently 1984 Dark with customizations) so fresh installs get the same colors as `update`d machines.
 
-7. **`dev_log.md`** and **`next_steps.md`** — opened 2026-09-09, at the repo root. Fixed names and root-first search, the convention settled in `becoming_power_user` on 2026-09-08; this repo was the control case in that decision, the one with a `CLAUDE.md` and neither document.
+7. **`update-check.sh`** + **`systemd/`** — weekly pending-updates notification, a systemd **user** timer (2026-12-04). It counts and notifies; it **never upgrades** — `up` stays manual, by decision (next_steps #9). `install.sh` §15 and `update` both call `update-check.sh --install`, which acts **once per machine**, recorded by a marker in `~/.local/state/dotfiles/`. Do not replace the marker with a "are the links there" test: `systemctl --user disable` deletes a linked unit's symlink, so that test would make every `update` re-enable a timer the user turned off. `--enable` is the deliberate way back on.
+
+8. **`dev_log.md`** and **`next_steps.md`** — opened 2026-09-09, at the repo root. Fixed names and root-first search, the convention settled in `becoming_power_user` on 2026-09-08; this repo was the control case in that decision, the one with a `CLAUDE.md` and neither document.
 
    `dev_log.md` is history, newest at the top: what a session decided **and why**, what it **refuted**, and what it left **unverified**. `next_steps.md` is the queue. Neither is a place for a rule that is still in force — that belongs here, in this file. The test for promoting something out of the log and into `CLAUDE.md`: *would an agent in a future session do the wrong thing without it?*
 
@@ -56,7 +58,7 @@ Three moving parts, plus the installer that wires them together:
 
    **All commits go straight to `main`; no branch, no PR.** Decided 2026-11-12, by murty: *"repodaki PR kuralını kaldır"* — said while an `aliases.sh` change was about to go out as a PR under the old rule. That rule (2026-11-06, *"evet, log commit'lerini doğrudan main'e pushla"*) let only `dev_log`/`next_steps` commits skip the PR; it is gone, not narrowed. Keep log edits and code edits in separate commits anyway: one message per decision is what makes the history readable.
 
-8. **`.mailmap`** — collapses the four git identities in this repo's history (`Muharrem ARLI`, `Murty`, `murty`, `Shalafi`) into one, for `log`, `shortlog` and `blame`. Mapping is **by email**, so no name appears in the file. It changes no commit, and GitHub's own interface does not read it. History was deliberately not rewritten: `dev_log` and `next_steps` in the other repos cite commit hashes.
+9. **`.mailmap`** — collapses the four git identities in this repo's history (`Muharrem ARLI`, `Murty`, `murty`, `Shalafi`) into one, for `log`, `shortlog` and `blame`. Mapping is **by email**, so no name appears in the file. It changes no commit, and GitHub's own interface does not read it. History was deliberately not rewritten: `dev_log` and `next_steps` in the other repos cite commit hashes.
 
    It has no extension, so `.gitattributes` names it explicitly — git parses this file itself and a CRLF checkout puts a trailing `\r` inside the email being matched, at which point nothing maps and nothing says so.
 
