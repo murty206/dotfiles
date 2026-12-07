@@ -396,8 +396,15 @@ otherwise silent); install from `install.sh` as an optional section, and
 
 murty: *"evet, bildirim zamanlayıcısını kuralım tüm sistemlerde çalışan"*. Built
 as proposed below — see dev_log 2026-12-04 and `update-check.sh`. Still open:
-the apt and dnf branches are unrun (no such machine here); the first real
-Monday run on this box is 2026-12-07 10:00.
+the apt and dnf branches are unrun (no such machine here).
+
+The first real Monday run happened 2026-12-07 10:00:49 and exited 0, but the
+notification was not seen — most likely sent to a locked screen (dev_log
+2026-12-07). `-t 0` added the same day. Open from that:
+- murty to confirm the 10:33 test notification is on screen and stays.
+- Does a `-t 0` notification sent while locked survive the unlock? Unmeasured.
+- `notify()` hides a `notify-send` failure (`2>/dev/null || true`); letting the
+  error reach the journal would make a failed send visible. Not done — not asked.
 
 Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
 servis mi kursak?"* Not item 8: that was pulling this repo; this is the

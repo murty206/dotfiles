@@ -9,6 +9,40 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-07 — First scheduled run: it ran, and nobody saw the notification
+
+murty: *"bak bakalım bizim update hatırlatıcısı çalışmış mı"*, then
+*"masaüstü bildirimi ekranda görünmedi ama"*.
+
+**Observed** (`journalctl --user -u update-check.service`, `journalctl -b`):
+- Timer fired Mon 2026-12-07 10:00:38, service finished 10:00:49, exit 0.
+  Output: 64 updates pending (1 AUR), kernel `linux`, desktop `kwin` + seven
+  `plasma-*` packages.
+- `kscreenlocker_greet` started 09:56:19 — the lock screen came up four and a
+  half minutes before the notification was sent.
+- Do-not-disturb off (`Inhibited` = false). A `notify-send` run through
+  `systemd-run --user` at ~10:31 exited 0, so the user manager's session
+  environment reaches the notification server.
+
+**Conclusion, and how far it goes:** the notification was most likely sent to
+a locked screen and expired there. **Not verified:** the unlock time is not in
+the journal, so "still locked at 10:00:49" is inferred, not read.
+
+**Changed:** `notify-send -t 0` — the popup stays until dismissed. Chosen over
+`-u critical`, which would also break through do-not-disturb. murty:
+*"-t 0 değişikliğini yapıp deneme bildirimiyle doğrula"*. Service re-run by
+hand 10:33:07, exit 0 (commit 0aba2d0).
+
+**Left unverified:**
+- That the 10:33 notification is actually on screen and stays — only murty can
+  see that; asked.
+- That a `-t 0` notification sent *while locked* is still there after unlock.
+  The next real test of that is a Monday run with the screen locked.
+- The script still swallows a `notify-send` failure (`2>/dev/null || true`),
+  so a failed send would leave no trace in the journal. Filed in next_steps #9.
+
+---
+
 ## 2026-12-04 — A weekly update check that notifies, never upgrades
 
 murty: *"dotfiles repoma haftalık sistemi güncelleyen bir servis mi kursak?"*
