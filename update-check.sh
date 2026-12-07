@@ -164,7 +164,10 @@ check_dnf() {
 notify() {  # notify <urgency> <title> <body>
     if [ -t 1 ]; then return 0; fi   # by hand: the printout is enough
     command -v notify-send &>/dev/null || return 0
-    notify-send -a "update-check" -i system-software-update -u "$1" "$2" "$3" 2>/dev/null || true
+    # -t 0: stays until dismissed. A popup that expires on its own is lost when
+    # the screen is locked or nobody is looking — 2026-12-07, sent at 10:00:49
+    # with the lock screen up since 09:56, never seen.
+    notify-send -t 0 -a "update-check" -i system-software-update -u "$1" "$2" "$3" 2>/dev/null || true
 }
 
 run_check() {
