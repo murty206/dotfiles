@@ -401,7 +401,7 @@ the apt and dnf branches are unrun (no such machine here).
 The first real Monday run happened 2026-12-07 10:00:49 and exited 0, but the
 notification was not seen — most likely sent to a locked screen (dev_log
 2026-12-07). `-t 0` added the same day. Open from that:
-- murty to confirm the 10:33 test notification is on screen and stays.
+- ~~murty to confirm the 10:33 test notification~~ — confirmed 2026-12-07: *"göründü ve kapattım"*.
 - Does a `-t 0` notification sent while locked survive the unlock? Unmeasured.
 - `notify()` hides a `notify-send` failure (`2>/dev/null || true`); letting the
   error reach the journal would make a failed send visible. Not done — not asked.

@@ -34,8 +34,9 @@ the journal, so "still locked at 10:00:49" is inferred, not read.
 hand 10:33:07, exit 0 (commit 0aba2d0).
 
 **Left unverified:**
-- That the 10:33 notification is actually on screen and stays — only murty can
-  see that; asked.
+- ~~That the 10:33 notification is actually on screen~~ — murty, same day:
+  *"göründü ve kapattım"*. It appeared and he dismissed it himself. How long it
+  had been sitting there before he closed it was not timed.
 - That a `-t 0` notification sent *while locked* is still there after unlock.
   The next real test of that is a Monday run with the screen locked.
 - The script still swallows a `notify-send` failure (`2>/dev/null || true`),
