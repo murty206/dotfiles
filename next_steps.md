@@ -430,6 +430,43 @@ Proposed instead (not built): a **user** timer, no root, weekly, that runs
 those carry the SDDM re-check and the reboot. The upgrade itself stays `up`.
 Installed from `install.sh` as an optional section.
 
+## 10 — Offer to install a missing command — **IDEA, parked 2026-12-10**
+
+Raised by murty 2026-12-10: typing a command that is not installed (`cmatrix`)
+should say it is missing and ask *"kurulsun mu?"*. His condition, and it is the
+reason this is parked rather than built: *"kuracaksak tüm sistemlere uygun bir
+şekilde kurmamız lazım, yapamıyorsak kalsın — apt ve dnf de işin içinde."* Then:
+*"fikir olarak dotfiles deposuna yaz, şimdilik kalsın."*
+
+**Today:** neither `command_not_found_handler` (zsh) nor
+`command_not_found_handle` (bash) is defined anywhere in `~/.zshrc` or this
+repo, and `pkgfile` is not installed on the Arch box — so a missing command
+just prints *"command not found"*. Checked 2026-12-10.
+
+**Design as proposed (not built):** one function in `aliases.sh`, defined under
+both names because zsh and bash look for different ones, dispatching on the
+package manager the file already detects (paru → apt → dnf):
+
+| Family | Lookup (command → package) | Install |
+|---|---|---|
+| Arch | `pkgfile -b` (fast; daily `pkgfile-update.timer`), AUR by same name as fallback | `paru -S`, without `--noconfirm` — the prompt is the confirmation |
+| Debian/Ubuntu | `command-not-found` package; Ubuntu's honours `COMMAND_NOT_FOUND_INSTALL_PROMPT=1` (whether Debian's does too is **not checked**) | `sudo apt install` |
+| Fedora | `PackageKit-command-not-found` (`/usr/libexec/pk-command-not-found`, prompts itself) | `sudo dnf install` |
+
+- Interactive shells only; scripts keep the plain *not found*.
+- No lookup tool present (Git Bash on Windows) → plain *not found*, nothing
+  else.
+- The lookup tools installed by an `ensure_cnf` beside `ensure_tldr` /
+  `ensure_gh`, and by `install.sh`.
+
+**What blocks "uygun bir şekilde":** only the Arch path can be run on this
+machine. There is no podman, docker, distrobox or toolbox here (checked
+2026-12-10), so the apt and dnf paths would ship unrun — #9's apt/dnf branches
+are already in that state. The proposed way through is `sudo pacman -S podman`
+and a Debian, Ubuntu and Fedora container each running the `cmatrix` case end
+to end before anything is committed. Not decided; not asked again until murty
+reopens it.
+
 ## Notes
 
 **These three were found together**, by asking one question on 2026-09-08 —
