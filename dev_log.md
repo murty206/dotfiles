@@ -40,9 +40,9 @@ stayed until dismissed — murty: *"duruyor"*. So (f4ec115) `notify()` upgrades
 cinnamon** (GetServerInformation): that is the box where `-t 0` is a no-op and
 persistence has no other route. Plasma keeps normal + `-t 0`, so the 12-07
 decision against critical (it punches through do-not-disturb) stands there
-untouched. End-to-end test 13:28:10 through the real `notify()` with `normal`: exit 0;
-whether the popup arrived persistent (i.e. the upgrade actually fired) is
-awaiting murty's eye as this is written.
+untouched. End-to-end test 13:28:10 through the real `notify()` with `normal`: exit 0,
+and murty confirmed the popup arrived persistent — *"son test tamam"*. The
+upgrade fires on the real path.
 
 **The whole chain, as it now stands:** failure → journal (ii); locked at send
 time → hold, poll every 3s, up to an hour (iii, iv); popup itself → persistent
