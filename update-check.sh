@@ -224,8 +224,21 @@ notify() {  # notify <urgency> <title> <body>
     # -t 0: stays until dismissed. A popup that expires on its own is lost when
     # the screen is locked or nobody is looking — 2026-12-07, sent at 10:00:49
     # with the lock screen up since 09:56, never seen.
+    #
+    # Cinnamon ignores that expire timeout: a normal popup lasts its own
+    # notification-duration (4s by default) whatever -t asks, so "stays until
+    # dismissed" is only reachable there as urgency critical — both measured
+    # 2026-12-21. Plasma honours -t 0 (measured 2026-12-07), and the decision
+    # there to prefer -t 0 over critical (critical punches through
+    # do-not-disturb) stands untouched: the upgrade is per notification server.
+    local urgency="$1"
+    if [ "$urgency" = "normal" ] && busctl --user call org.freedesktop.Notifications \
+            /org/freedesktop/Notifications org.freedesktop.Notifications \
+            GetServerInformation 2>/dev/null | grep -qiw cinnamon; then
+        urgency=critical
+    fi
     local rc=0
-    notify-send -t 0 -a "update-check" -i system-software-update -u "$1" "$2" "$3" || rc=$?
+    notify-send -t 0 -a "update-check" -i system-software-update -u "$urgency" "$2" "$3" || rc=$?
     [ "$rc" -ne 0 ] && echo "notify-send failed (exit $rc) — notification not shown" >&2
     return 0
 }
