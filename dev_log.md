@@ -34,12 +34,21 @@ kayboldu"*. With `gsettings` read the same minute:
 **Changed on the strength of it (052dced):** the unlock poll is 3s, not 15 —
 the popup has to land while the unlock still has the user's eyes.
 
-**Open, needs murty's call:** persistence. Candidate measured right after: a
-`-u critical` notification sent 13:25:46 — does Cinnamon keep it until
-dismissed? His answer decides whether the weekly notification goes critical
-(the 12-07 entry chose `-t 0` *over* critical to not break through
-do-not-disturb; on this box `-t 0` is now known to be a no-op, so the choice
-is live again).
+**Persistence, answered the same hour:** the `-u critical` test sent 13:25:46
+stayed until dismissed — murty: *"duruyor"*. So (f4ec115) `notify()` upgrades
+`normal` to `critical` **only where the notification server names itself
+cinnamon** (GetServerInformation): that is the box where `-t 0` is a no-op and
+persistence has no other route. Plasma keeps normal + `-t 0`, so the 12-07
+decision against critical (it punches through do-not-disturb) stands there
+untouched. End-to-end test 13:28:10 through the real `notify()` with `normal`: exit 0;
+whether the popup arrived persistent (i.e. the upgrade actually fired) is
+awaiting murty's eye as this is written.
+
+**The whole chain, as it now stands:** failure → journal (ii); locked at send
+time → hold, poll every 3s, up to an hour (iii, iv); popup itself → persistent
+on both boxes, each by its own mechanism (this entry). What would still lose a
+notification: locked past the hour cap (it lands in a history pruned at 30min),
+or a shutdown while locked. Accepted; the timer re-fires weekly.
 
 ---
 
