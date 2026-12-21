@@ -9,6 +9,20 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-21 (v) — in use, after the fix chain: *"şimdi tüm bildirimler görünmeye başladı"*
+
+murty, later the same day, on this box (the Debian 13 / Cinnamon one), in a
+fresh session: *"şimdi tüm bildirimler görünmeye başladı"*. This is the
+in-use confirmation on top of the staged acceptance tests in (iv) — the
+popups are now visible to the person, not only correct in the journal.
+
+What it does **not** confirm: the Plasma box, whose new code paths are still
+unexercised (next_steps #9 residual — next Monday there answers it), and a
+real weekly run through the timer on this box (the day's tests called
+`notify()` directly because `up` had already been run). Both stay open.
+
+---
+
 ## 2026-12-21 (iv) — the hold works; the popup is 4 seconds on Cinnamon, and `-t 0` never worked here
 
 The acceptance test of the wait-for-unlock fix (4e72dbc) ran itself while being
