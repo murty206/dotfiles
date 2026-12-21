@@ -37,9 +37,11 @@ relying on the history is the thing that already failed.
   path and KDE's `/ScreenSaver`. So the portable-looking route is dead on
   Cinnamon, and a fix that probed only this name would wait on nothing.
 - logind `LockedHint` (session from `loginctl show-user $USER -p Display`) —
-  reads `no` unlocked; **whether Cinnamon sets it to `yes` while locked is not
-  yet measured** — that is the next lock cycle's question, since it is the
-  DE-agnostic candidate.
+  **ruled out, measured on the next lock cycle the same day:** sampled every
+  2s across a real lock/unlock (13:18:46–13:19:04, Cinnamon `GetActive` went
+  `true` and back), `LockedHint` read `no` throughout. Cinnamon never tells
+  logind about the lock, so the DE-agnostic candidate is dead and the signal
+  has to be per-screensaver. The fix built on this is commit 4e72dbc.
 
 ---
 
