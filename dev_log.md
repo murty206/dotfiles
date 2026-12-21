@@ -9,6 +9,43 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-21 — `-t 0` did not survive the unlock: the locked-screen test ran, and failed
+
+murty: *"bugün güncelleme uyarısını görmedim bu bilgisayarda"* — the Debian 13 /
+Cinnamon box (UAKBSCSD), so this is a **different machine** from the 12-07 entry,
+and the first real run of the **apt branch**.
+
+**Observed** (`journalctl --user -u update-check.service`, `--list-boots`,
+screensaver PAM lines):
+- Timer fired Mon 2026-12-21 10:00:31, exit 0, output *"4 update(s) pending —
+  run: up"* — brave-browser, chromium, chromium-common, code. The apt branch
+  counted correctly; no kernel or desktop packages, so no follow-up lines, which
+  is also correct.
+- Cinnamon screensaver had been up since 09:56:29 — locked at send time, same
+  shape as 12-07 to the minute.
+- The screen was **unlocked at 10:30:32** (gkr-pam line), stayed in use until a
+  relock at 11:10, was unlocked again at 11:18, and the machine shut down at
+  11:33. Rebooted 12:55. So there was close to an hour of unlocked screen for a
+  `-t 0` notification to be seen in, and it was not.
+
+**Conclusion, and how far it goes:** this is the measurement the 12-07 entry
+said to wait for — *"a Monday run with the screen locked"* — and the answer on
+this box is that **a `-t 0` notification sent while locked is not there after
+unlock** (one instance, Cinnamon; the Plasma box is unmeasured). `-t 0` fixed
+expiry, not the lock screen: Cinnamon evidently drops or hides what arrives
+while the screensaver holds the session rather than queueing it.
+
+**The caveat is the known one:** `notify()` still swallows a `notify-send`
+failure (`2>/dev/null || true`), so "sent and dropped by Cinnamon" and "send
+failed silently" cannot be told apart from the journal. That bullet in
+next_steps #9 is now the blocker for diagnosing this any further, not a nicety.
+
+**Not changed:** nothing — reported to murty first. The candidate fixes differ
+in kind (let the error reach the journal; detect the locked screen and wait for
+unlock; a state file re-notified at the next login) and the choice is his.
+
+---
+
 ## 2026-12-07 — First scheduled run: it ran, and nobody saw the notification
 
 murty: *"bak bakalım bizim update hatırlatıcısı çalışmış mı"*, then

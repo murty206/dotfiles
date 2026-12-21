@@ -396,15 +396,24 @@ otherwise silent); install from `install.sh` as an optional section, and
 
 murty: *"evet, bildirim zamanlayıcısını kuralım tüm sistemlerde çalışan"*. Built
 as proposed below — see dev_log 2026-12-04 and `update-check.sh`. Still open:
-the apt and dnf branches are unrun (no such machine here).
+the **dnf** branch is unrun. The apt branch ran for real on 2026-12-21 (Debian
+13 / Cinnamon box) and counted correctly.
 
 The first real Monday run happened 2026-12-07 10:00:49 and exited 0, but the
 notification was not seen — most likely sent to a locked screen (dev_log
 2026-12-07). `-t 0` added the same day. Open from that:
 - ~~murty to confirm the 10:33 test notification~~ — confirmed 2026-12-07: *"göründü ve kapattım"*.
-- Does a `-t 0` notification sent while locked survive the unlock? Unmeasured.
+- ~~Does a `-t 0` notification sent while locked survive the unlock?~~ —
+  **measured 2026-12-21, on the Cinnamon box: no.** Sent 10:00:31 while locked,
+  unlocked 10:30:32, nearly an hour of unlocked screen before shutdown, never
+  seen (dev_log 2026-12-21). One instance, one DE; Plasma unmeasured. So the
+  lock-screen problem is **not fixed**, and `-t 0` only fixed expiry.
 - `notify()` hides a `notify-send` failure (`2>/dev/null || true`); letting the
-  error reach the journal would make a failed send visible. Not done — not asked.
+  error reach the journal would make a failed send visible. Not done — not
+  asked. **Now the blocker** for the item above: without it, "Cinnamon dropped
+  it" and "send failed" cannot be told apart.
+- Fix for the lock-screen loss itself: not designed, not decided. Candidates in
+  dev_log 2026-12-21 (journal the error; wait for unlock; re-notify at login).
 
 Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
 servis mi kursak?"* Not item 8: that was pulling this repo; this is the
