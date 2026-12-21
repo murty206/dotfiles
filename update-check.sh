@@ -163,11 +163,23 @@ check_dnf() {
 
 notify() {  # notify <urgency> <title> <body>
     if [ -t 1 ]; then return 0; fi   # by hand: the printout is enough
-    command -v notify-send &>/dev/null || return 0
+    # Both failure paths say so on stderr, which systemd puts in the journal.
+    # They used to be silent, and that made "sent and lost by the desktop" and
+    # "never sent" indistinguishable — 2026-12-21, a notification sent to a
+    # locked Cinnamon screen was gone after unlock, and the journal could not
+    # say which had happened. The function still returns 0: a failed popup must
+    # not turn a successful check into a failed unit.
+    if ! command -v notify-send &>/dev/null; then
+        echo "notify-send not found — notification not shown" >&2
+        return 0
+    fi
     # -t 0: stays until dismissed. A popup that expires on its own is lost when
     # the screen is locked or nobody is looking — 2026-12-07, sent at 10:00:49
     # with the lock screen up since 09:56, never seen.
-    notify-send -t 0 -a "update-check" -i system-software-update -u "$1" "$2" "$3" 2>/dev/null || true
+    local rc=0
+    notify-send -t 0 -a "update-check" -i system-software-update -u "$1" "$2" "$3" || rc=$?
+    [ "$rc" -ne 0 ] && echo "notify-send failed (exit $rc) — notification not shown" >&2
+    return 0
 }
 
 run_check() {
