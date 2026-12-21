@@ -34,6 +34,16 @@ trap 'rm -rf "$TMPD"' EXIT
 KERNEL_RE='^(linux|linux-lts|linux-zen|linux-hardened|linux-image-.*|linux-generic.*|kernel|kernel-core)$'
 DESKTOP_RE='^(sddm|kwin|plasma-.*)$'
 
+# A notification sent to a locked screen is lost: the send succeeds, no popup
+# appears after unlock, only the applet history keeps it, and a reboot wipes
+# the history — measured 2026-12-21 on Cinnamon (the -t 0 popup sent 10:00:31
+# was never seen despite an unlocked hour before shutdown). So notify() holds
+# the popup until the screen is unlocked, up to this many seconds, then sends
+# anyway; the journal says which happened. The real miss needed 30 minutes
+# (locked 09:56, unlocked 10:30), so the cap is an hour, and the service's
+# TimeoutStartSec is sized to contain it.
+UNLOCK_WAIT_MAX=3600
+
 # -----------------------------------------------------------------------------
 # --install: link the units and enable the timer
 # -----------------------------------------------------------------------------
@@ -161,6 +171,27 @@ check_dnf() {
     return 0
 }
 
+# Is the screen locked? Asks whichever screensaver answers GetActive, and no
+# answer anywhere means "treat as unlocked, send now". Probed 2026-12-21:
+#   - Cinnamon owns org.freedesktop.ScreenSaver but answers "not implemented"
+#     on both paths, so its own name has to be asked first.
+#   - logind's LockedHint stayed "no" through a real lock on Cinnamon (sampled
+#     every 2s across a lock/unlock), so it cannot be the signal.
+#   - The two freedesktop paths are for kscreenlocker; unmeasured, no Plasma
+#     box was at hand.
+screen_locked() {
+    local probe out
+    for probe in \
+        "org.cinnamon.ScreenSaver /org/cinnamon/ScreenSaver org.cinnamon.ScreenSaver" \
+        "org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver" \
+        "org.freedesktop.ScreenSaver /org/freedesktop/ScreenSaver org.freedesktop.ScreenSaver"; do
+        if out=$(busctl --user call $probe GetActive 2>/dev/null); then
+            [ "$out" = "b true" ]; return
+        fi
+    done
+    return 1
+}
+
 notify() {  # notify <urgency> <title> <body>
     if [ -t 1 ]; then return 0; fi   # by hand: the printout is enough
     # Both failure paths say so on stderr, which systemd puts in the journal.
@@ -172,6 +203,19 @@ notify() {  # notify <urgency> <title> <body>
     if ! command -v notify-send &>/dev/null; then
         echo "notify-send not found — notification not shown" >&2
         return 0
+    fi
+    # Hold the popup until the screen is unlocked — see UNLOCK_WAIT_MAX above.
+    if screen_locked; then
+        local waited=0
+        echo "screen locked — holding the notification (up to ${UNLOCK_WAIT_MAX}s)" >&2
+        while [ "$waited" -lt "$UNLOCK_WAIT_MAX" ] && screen_locked; do
+            sleep 15; waited=$((waited + 15))
+        done
+        if screen_locked; then
+            echo "still locked after ${waited}s — sending anyway, it will only reach the history" >&2
+        else
+            echo "unlocked after ${waited}s — sending now" >&2
+        fi
     fi
     # -t 0: stays until dismissed. A popup that expires on its own is lost when
     # the screen is locked or nobody is looking — 2026-12-07, sent at 10:00:49
