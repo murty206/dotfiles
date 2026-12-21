@@ -408,12 +408,14 @@ notification was not seen — most likely sent to a locked screen (dev_log
   unlocked 10:30:32, nearly an hour of unlocked screen before shutdown, never
   seen (dev_log 2026-12-21). One instance, one DE; Plasma unmeasured. So the
   lock-screen problem is **not fixed**, and `-t 0` only fixed expiry.
-- `notify()` hides a `notify-send` failure (`2>/dev/null || true`); letting the
-  error reach the journal would make a failed send visible. Not done — not
-  asked. **Now the blocker** for the item above: without it, "Cinnamon dropped
-  it" and "send failed" cannot be told apart.
+- ~~`notify()` hides a `notify-send` failure (`2>/dev/null || true`)~~ —
+  **done 2026-12-21** (murty: *"düzeltelim, hatayı günlüğe bırakmaktan başla"*).
+  Both silent paths now print to stderr → journal; both verified under
+  transient systemd units. Commit 378be12, dev_log 2026-12-21 (ii).
 - Fix for the lock-screen loss itself: not designed, not decided. Candidates in
-  dev_log 2026-12-21 (journal the error; wait for unlock; re-notify at login).
+  dev_log 2026-12-21 (wait for unlock; re-notify at login). The next real
+  discriminator is a Monday run with the screen locked — the journal will now
+  say whether the send succeeded.
 
 Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
 servis mi kursak?"* Not item 8: that was pulling this repo; this is the

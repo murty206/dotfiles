@@ -9,6 +9,35 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-21 (ii) — notify() failures now reach the journal
+
+murty, on the entry below: *"düzeltelim, hatayı günlüğe bırakmaktan başla"*. The
+swallowed-error bullet from next_steps #9 is done (commit 378be12): both silent
+paths in `notify()` — notify-send missing, and notify-send exiting nonzero —
+now print to stderr, notify-send's own stderr is no longer suppressed, and
+systemd puts all of it in the journal. `notify()` still returns 0, so a failed
+popup cannot turn a successful check into a failed unit.
+
+**Verified, both paths, under systemd** (transient units, so the journal
+capture is the real one, not an inference):
+- Error path, forced with `DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent`:
+  journal shows notify-send's own *"Could not connect: No such file or
+  directory"* **and** the script's *"notify-send failed (exit 1) — notification
+  not shown"*; the unit still exited 0.
+- Normal path: exit 0, no failure line, popup on screen.
+
+**What this buys:** next Monday's run, if the notification is lost again, the
+journal will say whether it was ever sent. The lock-screen loss itself (entry
+below) is still unfixed — this was the diagnostic prerequisite, chosen first
+because it was the cheapest and the other candidates (wait for unlock,
+re-notify at login) depend on knowing which failure is actually happening.
+
+**Test-plan note:** murty ran `up` mid-session (*"ben güncellemeyi yaptım"*),
+so `apt list --upgradable` is empty and a real service run would notify
+nothing — which is why the tests call `notify()` directly via `source`.
+
+---
+
 ## 2026-12-21 — `-t 0` did not survive the unlock: the locked-screen test ran, and failed
 
 murty: *"bugün güncelleme uyarısını görmedim bu bilgisayarda"* — the Debian 13 /
