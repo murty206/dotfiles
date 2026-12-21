@@ -208,8 +208,12 @@ notify() {  # notify <urgency> <title> <body>
     if screen_locked; then
         local waited=0
         echo "screen locked — holding the notification (up to ${UNLOCK_WAIT_MAX}s)" >&2
+        # 3s, not longer: the popup lasts only notification-duration (4s on
+        # Cinnamon, which ignores -t 0 — measured 2026-12-21, ~5s observed), so
+        # it has to land while the unlock still has the user's eyes. A 15s poll
+        # put it on screen with nobody looking, and it was missed — same day.
         while [ "$waited" -lt "$UNLOCK_WAIT_MAX" ] && screen_locked; do
-            sleep 15; waited=$((waited + 15))
+            sleep 3; waited=$((waited + 3))
         done
         if screen_locked; then
             echo "still locked after ${waited}s — sending anyway, it will only reach the history" >&2
