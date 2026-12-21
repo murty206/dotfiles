@@ -9,6 +9,40 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-21 (iii) — the supervised lock test: the send succeeds, the popup is lost, the history keeps it
+
+murty: *"yapalım"* — the test proposed in (i): lock, send, unlock, look. He had
+already locked by the time the agent checked (`GetActive: b true`), so the send
+went out at 13:14:34 with the screen verified locked before and after, through
+the real `notify()` (same flags, `-t 0`), under a transient unit.
+
+**Measured:**
+- The send **succeeds while locked** — exit 0, no error in the journal. So
+  Monday's lost notification was almost certainly sent too; "never sent" is
+  ruled out for the locked case.
+- After unlock, murty: *"kilit ekranında ekranda yok, bildirim geçmişinde
+  gördüm"* — **no popup survives the unlock**, `-t 0` notwithstanding, but the
+  notification **is in the panel applet's history**.
+
+**So Monday's full story:** sent 10:00:31 to a locked screen, kept only in the
+history, nothing drew the eye to it after the 10:30 unlock, and the 12:55
+reboot wiped the history. The fix has to produce a popup *after* unlock;
+relying on the history is the thing that already failed.
+
+**Signals measured for a wait-for-unlock fix** (what the script could poll):
+- `org.cinnamon.ScreenSaver GetActive` — works: `b true` locked, `b false`
+  unlocked. DE-specific.
+- `org.freedesktop.ScreenSaver GetActive` — the name exists here (owned by
+  `csd-screensaver`) but the method is **"not implemented"**, on both the spec
+  path and KDE's `/ScreenSaver`. So the portable-looking route is dead on
+  Cinnamon, and a fix that probed only this name would wait on nothing.
+- logind `LockedHint` (session from `loginctl show-user $USER -p Display`) —
+  reads `no` unlocked; **whether Cinnamon sets it to `yes` while locked is not
+  yet measured** — that is the next lock cycle's question, since it is the
+  DE-agnostic candidate.
+
+---
+
 ## 2026-12-21 (ii) — notify() failures now reach the journal
 
 murty, on the entry below: *"düzeltelim, hatayı günlüğe bırakmaktan başla"*. The

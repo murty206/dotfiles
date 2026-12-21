@@ -412,10 +412,14 @@ notification was not seen — most likely sent to a locked screen (dev_log
   **done 2026-12-21** (murty: *"düzeltelim, hatayı günlüğe bırakmaktan başla"*).
   Both silent paths now print to stderr → journal; both verified under
   transient systemd units. Commit 378be12, dev_log 2026-12-21 (ii).
-- Fix for the lock-screen loss itself: not designed, not decided. Candidates in
-  dev_log 2026-12-21 (wait for unlock; re-notify at login). The next real
-  discriminator is a Monday run with the screen locked — the journal will now
-  say whether the send succeeded.
+- Fix for the lock-screen loss itself: **mechanism now known** (dev_log
+  2026-12-21 (iii), supervised lock test): the send succeeds while locked, the
+  popup never appears after unlock, only the applet history keeps it — and a
+  reboot wipes the history, which is Monday's full story. Design direction:
+  wait for unlock, then send. Signal candidates measured; `org.freedesktop.
+  ScreenSaver GetActive` is "not implemented" on Cinnamon, `org.cinnamon.
+  ScreenSaver GetActive` works, logind `LockedHint` unmeasured-while-locked.
+  Not built yet.
 
 Raised by murty 2026-12-04: *"dotfiles repoma haftalık sistemi güncelleyen bir
 servis mi kursak?"* Not item 8: that was pulling this repo; this is the
