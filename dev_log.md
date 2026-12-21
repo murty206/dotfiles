@@ -9,6 +9,40 @@ settled in `becoming_power_user` on 2026-09-08.
 
 ---
 
+## 2026-12-21 (iv) — the hold works; the popup is 4 seconds on Cinnamon, and `-t 0` never worked here
+
+The acceptance test of the wait-for-unlock fix (4e72dbc) ran itself while being
+set up: murty locked at 13:22:17, the journal shows *"screen locked — holding"*
+then *"unlocked after 15s — sending now"*, exit 0. Mechanically correct — and
+murty still saw nothing: *"görmedim"*.
+
+**That broke the right assumption.** No popup on this box had ever been
+confirmed by eye — the 13:12 normal-path test was never visually checked. Live
+test at 13:24:33, murty watching: *"gördüm ve yaklaşık 5 saniye sonra
+kayboldu"*. With `gsettings` read the same minute:
+
+- `display-notifications true` — do-not-disturb is off; popups do show.
+- **`notification-duration 4` — Cinnamon shows a normal popup for 4s and
+  ignores the client's `-t 0`.** So the 12-07 fix never did anything on this
+  box (it was verified on the Plasma box only), and the acceptance popup
+  appeared for 4s, fifteen seconds after the unlock, with nobody looking.
+- `remove-old true`, `timeout 1800` — the applet's history is pruned after 30
+  minutes. Monday's entry was created 10:00:31 and the unlock came 10:30:32 —
+  **plausibly one second after its own history entry was pruned**. Inference
+  from the settings, not observed; either way the history is not a safety net.
+
+**Changed on the strength of it (052dced):** the unlock poll is 3s, not 15 —
+the popup has to land while the unlock still has the user's eyes.
+
+**Open, needs murty's call:** persistence. Candidate measured right after: a
+`-u critical` notification sent 13:25:46 — does Cinnamon keep it until
+dismissed? His answer decides whether the weekly notification goes critical
+(the 12-07 entry chose `-t 0` *over* critical to not break through
+do-not-disturb; on this box `-t 0` is now known to be a no-op, so the choice
+is live again).
+
+---
+
 ## 2026-12-21 (iii) — the supervised lock test: the send succeeds, the popup is lost, the history keeps it
 
 murty: *"yapalım"* — the test proposed in (i): lock, send, unlock, look. He had
