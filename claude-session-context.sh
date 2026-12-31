@@ -55,7 +55,9 @@ COUNTER="$STATE_DIR/compact-count"
 # into the log, and a log of half-entries is worth less than no log. The
 # compaction count is not a new rule, it is an existing one becoming visible —
 # a question that will not close in one session was scoped too big.
-COMPACT_LIMIT=3
+# 2026-12-31 (murty): raised 3 -> 6. "oturum sıkıştırma uyarısını 6 yapalım" -- said at the close of a
+# session that hit 3 on one topic he was finishing, not a session that had outgrown its question.
+COMPACT_LIMIT=6
 
 mkdir -p "$STATE_DIR" 2>/dev/null || true
 
