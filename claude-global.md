@@ -553,6 +553,60 @@ reason this one is filed beside it rather than alone.
 
 ---
 
+## Check, fix, check again
+
+**Check what you made; fix what the check finds; run the check again — until
+nothing is left.** Adopted 2026-12-31, from murty, in his own words: *"yaptıklarını
+kontrol et sonra düzeltip tekrar kontrol et hata kalmayana kadar yap"* — first as a
+project rule, and the same day he asked for it here: *"bu kural bizim global
+dosyamıza girmeye aday ise ona da ekleyelim."*
+
+**The instance it was written from.** A results table was presented as the
+finished report. One row carried an error count of 1, labelled with a guess at its
+cause — and the frames behind it had never been looked at. He asked what the
+column meant; looked at, the error turned out to be a real defect with a different
+cause from the label, and lowering the counting threshold showed the tool had been
+hiding smaller ones. **The report was not wrong. It was unchecked, and it read the
+same either way.**
+
+**Three parts, and the third is the one that gets skipped:**
+
+- **Check by measuring**, not by re-reading your own description of the work. If
+  there is no criterion to check against, write one first and mark it as a
+  definition.
+- **Fix every fault the check finds** — do not report it and move on.
+- **Re-run the whole check, not only the part you fixed.** A fix can break
+  something else, and a check that only looks where the fix went will pass it.
+
+**The loop runs without asking.** It stops in two places: the check comes back
+clean, or what remains needs his decision or his hands. In the second case say
+how many faults remain and why — never *"fixed"*.
+
+**It does not override an approval rule.** Where a project says a class of change
+needs a diff and a yes first, the loop waits there like anything else. (His word
+on that clause, same day: *"son madde kalsın."*)
+
+**`Device: a check result older than your last change — or an anomaly in your own
+output that you have labelled but not looked at.`** The moment is just before
+reporting the work as finished. Both are literal: the first is a timestamp
+comparison, the second is a row, a warning or a non-zero count with an
+explanation beside it that no measurement produced.
+
+**Scope, or it over-fires.** Work that is being **handed over as finished** and
+whose result can be checked. Not every intermediate step, and not work whose only
+check is the user's own eyes or hardware — there the hand-over *is* the check, and
+the thing to say is what has not been verified.
+
+**Calibration.** Under-firing has the signature it was written from: the user
+finding the fault by asking what a number means. Over-firing would look like
+loops that never close on faults nobody would notice — correct that in
+conversation, by tightening the criterion, not by skipping the re-check.
+
+**The evidence is one instance**, stated so nobody mistakes it for a rate; the
+route here is his own words, not the count.
+
+---
+
 ## A setting you did not set
 
 **A setting the user chose on purpose is not raw material for fixing a symptom.
